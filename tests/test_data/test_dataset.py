@@ -566,7 +566,6 @@ def test_clone_dataset(
     assert df_cloned is not None
     assert df_original is not None
     assert df_cloned.equals(df_original)
-    cloned_dataset.delete_dataset(delete_local=True, delete_remote=True)
 
 
 def _boxes(
@@ -683,13 +682,6 @@ def test_merge_datasets(
     assert df_cloned_merged is not None
     assert df_merged.equals(df_cloned_merged)
 
-    dataset1.delete_dataset(delete_local=True, delete_remote=True)
-    cloned_dataset1.delete_dataset(delete_local=True, delete_remote=True)
-    dataset2.delete_dataset(delete_local=True, delete_remote=True)
-    dataset1_merged_with_dataset2.delete_dataset(
-        delete_local=True, delete_remote=True
-    )
-
 
 @pytest.mark.dependency(name="test_dataset[BucketStorage.LOCAL]")
 def test_merge_datasets_specific_split(
@@ -737,10 +729,6 @@ def test_merge_datasets_specific_split(
         dataset2_splits["train"]
     )
     assert set(merged_splits["val"]) == set(dataset1_splits["val"])
-
-    dataset1.delete_dataset(delete_local=True, delete_remote=True)
-    dataset2.delete_dataset(delete_local=True, delete_remote=True)
-    merged_dataset.delete_dataset(delete_local=True, delete_remote=True)
 
 
 def bbox_generator(
@@ -822,8 +810,6 @@ def test_clone_dataset_specific_split(
         (item["count"], item["class_name"])
         for item in cloned_stats["class_distributions"][""]["boundingbox"]
     } == {(2, "person")}
-
-    cloned_dataset.delete_dataset(delete_local=True, delete_remote=True)
 
 
 @pytest.mark.dependency(name="test_dataset[BucketStorage.LOCAL]")
@@ -987,6 +973,7 @@ def test_add_to_old_schema_dataset_populates_metadata_column(
 
 
 @pytest.mark.dependency(name="test_dataset[BucketStorage.LOCAL]")
+@pytest.mark.usefixtures("gcs_datasets")
 def test_dataset_push_pull(
     dataset_name: str, tempdir: Path, subtests: SubTests
 ):
@@ -1107,6 +1094,7 @@ def test_dataset_push_pull(
 
 
 @pytest.mark.dependency(name="test_dataset[BucketStorage.LOCAL]")
+@pytest.mark.usefixtures("gcs_datasets")
 def test_merge_on_different_machines(dataset_name: str, tempdir: Path):
     def generator(start: int, end: int) -> DatasetIterator:
         """Generate sample dataset items with bounding boxes."""

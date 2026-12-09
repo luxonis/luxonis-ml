@@ -129,10 +129,14 @@ Common fixtures live in `tests/conftest.py`:
 | Fixture           | Use                                                       |
 | ----------------- | --------------------------------------------------------- |
 | `tempdir`         | Isolated temporary directory under the test workspace.    |
-| `dataset_name`    | Unique `LuxonisDataset` name with cleanup.                |
+| `dataset_name`    | Unique `LuxonisDataset` name.                             |
 | `randint`         | Fresh random integer for unique names.                    |
 | `height`, `width` | Shared image dimensions.                                  |
 | `bucket_storage`  | Parametrized storage backend; affected by `--only-local`. |
+| `gcs_datasets`    | Isolated GCS dataset storage with teardown cleanup.       |
+
+Remote dataset tests must use `bucket_storage`, or
+`@pytest.mark.usefixtures("gcs_datasets")` when they always require GCS.
 
 CI splits the full suite across Ubuntu and Windows and runs with `-n auto`.
 When a change touches shared data loading, parsing, exporting, storage, or

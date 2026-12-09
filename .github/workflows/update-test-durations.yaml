@@ -33,6 +33,7 @@ jobs:
       ROBOFLOW_API_KEY: ${{ secrets.ROBOFLOW_API_KEY }}
       ULTRALYTICS_API_KEY: ${{ secrets.ULTRALYTICS_API_KEY }}
       LUXONISML_BUCKET: luxonis-test-bucket
+      LUXONISML_TEST_RUN_ID: durations-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.os }}
 
     steps:
       - name: Checkout
@@ -84,6 +85,10 @@ jobs:
           else
             uv run --no-sync pytest "${pytest_args[@]}"
           fi
+
+      - name: Clean up remote test datasets
+        if: ${{ always() && steps.google-auth.outcome == 'success' }}
+        run: uv run --no-sync python -m tests.remote_datasets
 
       - name: Save pytest durations cache
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
