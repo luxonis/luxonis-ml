@@ -7,9 +7,9 @@ import sys
 import time
 import zipfile
 from collections.abc import Generator, Iterator
-from contextlib import suppress
 from enum import Enum
 from pathlib import Path
+from uuid import uuid4
 
 import numpy as np
 import pytest
@@ -22,8 +22,7 @@ from luxonis_ml.data import BucketStorage, LuxonisDataset
 from luxonis_ml.typing import Params
 from luxonis_ml.utils import LuxonisFileSystem
 from luxonis_ml.utils.environ import environ
-
-CREATED_DATASETS = []
+from tests.remote_datasets import temporary_dataset_team
 
 # Deadlines are flaky on the slower CI runners. CI also has no example
 # database to replay failures from, so it runs derandomized instead.
@@ -83,16 +82,68 @@ def platform_name():  # pragma: no cover
 
 
 @pytest.fixture
-def dataset_name(
-    request: SubRequest, randint: int
-) -> Generator[str, None, None]:
-    name = f"{get_caller_name(request)}_{randint}"
-    yield name
-    with suppress(Exception):
-        LuxonisDataset(name, bucket_storage=BucketStorage.GCS).delete_dataset(
-            delete_remote=True,
-            delete_local=True,
-        )
+def dataset_name(request: SubRequest) -> str:
+    return f"{get_caller_name(request)}_{uuid4().hex}"
+
+
+@pytest.fixture(autouse=True, scope="session")
+def require_managed_remote_datasets() -> Iterator[set[tuple[str, str]]]:
+    original_url = LuxonisDataset._construct_url
+    managed_teams: set[tuple[str, str]] = set()
+
+    def test_url(
+        storage: BucketStorage, bucket: str, team_id: str, name: str
+    ) -> str:
+        if (
+            storage != BucketStorage.GCS
+            or (bucket, team_id) not in managed_teams
+        ):
+            pytest.fail(
+                "Remote dataset tests must use the bucket_storage or "
+                "gcs_datasets fixture so their uploads are cleaned up"
+            )
+        return original_url(storage, bucket, team_id, name)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(LuxonisDataset, "_construct_url", staticmethod(test_url))
+        yield managed_teams
+
+
+@pytest.fixture(scope="session")
+def dataset_run_id() -> str:
+    return os.environ.get("LUXONISML_TEST_RUN_ID", f"local-{uuid4().hex}")
+
+
+@pytest.fixture
+def gcs_datasets(
+    request: SubRequest,
+    dataset_run_id: str,
+    require_managed_remote_datasets: set[tuple[str, str]],
+) -> Iterator[None]:
+    if request.config.getoption("--only-local"):
+        pytest.skip("This test requires GCS dataset storage")
+    bucket = environ.LUXONISML_BUCKET
+    if bucket is None:
+        pytest.fail("LUXONISML_BUCKET must be set for GCS dataset tests")
+    with (
+        temporary_dataset_team(bucket, dataset_run_id) as team_id,
+        pytest.MonkeyPatch.context() as patch,
+    ):
+        patch.setenv("LUXONISML_TEAM_ID", team_id)
+        owner = (bucket, team_id)
+        require_managed_remote_datasets.add(owner)
+        try:
+            yield
+        finally:
+            require_managed_remote_datasets.remove(owner)
+
+
+@pytest.fixture
+def bucket_storage(request: SubRequest) -> BucketStorage:
+    storage = BucketStorage(request.param)
+    if storage == BucketStorage.GCS:
+        request.getfixturevalue("gcs_datasets")
+    return storage
 
 
 @pytest.fixture(scope="session")
@@ -204,7 +255,7 @@ def pytest_generate_tests(metafunc: pytest.Metafunc):
             if only_local
             else [BucketStorage.LOCAL, BucketStorage.GCS]
         )
-        metafunc.parametrize("bucket_storage", storage_options)
+        metafunc.parametrize("bucket_storage", storage_options, indirect=True)
 
 
 def get_caller_name(request: SubRequest) -> str:  # pragma: no cover

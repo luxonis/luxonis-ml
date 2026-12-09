@@ -114,6 +114,7 @@ jobs:
       ROBOFLOW_API_KEY: ${{ secrets.ROBOFLOW_API_KEY }}
       ULTRALYTICS_API_KEY: ${{ secrets.ULTRALYTICS_API_KEY }}
       LUXONISML_BUCKET: luxonis-test-bucket
+      LUXONISML_TEST_RUN_ID: ci-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.os }}-${{ matrix.group }}
       # GitHub issues an OIDC token to every run except pull requests from
       # forks and from Dependabot, so those skip the GCP authentication.
       GHC_ENABLED: >-
@@ -182,6 +183,10 @@ jobs:
           else
             uv run --no-sync pytest "${pytest_args[@]}"
           fi
+
+      - name: Clean up remote test datasets
+        if: ${{ always() && steps.google-auth.outcome == 'success' }}
+        run: uv run --no-sync python -m tests.remote_datasets
 
       - name: Upload test result artifact
         if: ${{ always() }}
