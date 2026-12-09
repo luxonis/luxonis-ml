@@ -87,13 +87,17 @@ def dataset_name(request: SubRequest) -> str:
 
 
 @pytest.fixture(autouse=True, scope="session")
-def require_managed_remote_datasets() -> Iterator[None]:
+def require_managed_remote_datasets() -> Iterator[set[tuple[str, str]]]:
     original_url = LuxonisDataset._construct_url
+    managed_teams: set[tuple[str, str]] = set()
 
     def test_url(
         storage: BucketStorage, bucket: str, team_id: str, name: str
     ) -> str:
-        if not team_id.startswith("ci/luxonis-ml/"):
+        if (
+            storage != BucketStorage.GCS
+            or (bucket, team_id) not in managed_teams
+        ):
             pytest.fail(
                 "Remote dataset tests must use the bucket_storage or "
                 "gcs_datasets fixture so their uploads are cleaned up"
@@ -102,7 +106,7 @@ def require_managed_remote_datasets() -> Iterator[None]:
 
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(LuxonisDataset, "_construct_url", staticmethod(test_url))
-        yield
+        yield managed_teams
 
 
 @pytest.fixture(scope="session")
@@ -111,7 +115,11 @@ def dataset_run_id() -> str:
 
 
 @pytest.fixture
-def gcs_datasets(request: SubRequest, dataset_run_id: str) -> Iterator[None]:
+def gcs_datasets(
+    request: SubRequest,
+    dataset_run_id: str,
+    require_managed_remote_datasets: set[tuple[str, str]],
+) -> Iterator[None]:
     if request.config.getoption("--only-local"):
         pytest.skip("This test requires GCS dataset storage")
     bucket = environ.LUXONISML_BUCKET
@@ -122,7 +130,12 @@ def gcs_datasets(request: SubRequest, dataset_run_id: str) -> Iterator[None]:
         pytest.MonkeyPatch.context() as patch,
     ):
         patch.setenv("LUXONISML_TEAM_ID", team_id)
-        yield
+        owner = (bucket, team_id)
+        require_managed_remote_datasets.add(owner)
+        try:
+            yield
+        finally:
+            require_managed_remote_datasets.remove(owner)
 
 
 @pytest.fixture

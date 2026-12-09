@@ -11,13 +11,44 @@ from luxonis_ml.utils import LuxonisFileSystem
 from .remote_datasets import cleanup_test_run, run_prefix
 
 
+@pytest.mark.parametrize("team_id", ["offline", "ci/luxonis-ml/manual"])
 def test_remote_datasets_require_a_cleanup_fixture(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, team_id: str
 ):
+    def forbid_storage_access(*_args, **_kwargs) -> None:
+        pytest.fail("Unowned dataset reached storage")
+
+    monkeypatch.setattr(LuxonisFileSystem, "__init__", forbid_storage_access)
     monkeypatch.setenv("LUXONISML_BUCKET", "test-bucket")
-    monkeypatch.setenv("LUXONISML_TEAM_ID", "offline")
     with pytest.raises(pytest.fail.Exception, match="must use"):
-        LuxonisDataset("unowned", bucket_storage=BucketStorage.GCS)
+        LuxonisDataset(
+            "unowned", bucket_storage=BucketStorage.GCS, team_id=team_id
+        )
+
+
+@pytest.mark.parametrize("override", ["bucket", "team", "storage"])
+def test_remote_datasets_reject_overrides_of_owned_storage(
+    request: pytest.FixtureRequest,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    override: str,
+):
+    original_init = LuxonisFileSystem.__init__
+
+    def local_transport(self: LuxonisFileSystem, path: str) -> None:
+        assert path.startswith("gcs://test-bucket/ci/luxonis-ml/")
+        original_init(self, str(tmp_path / path.removeprefix("gcs://")))
+
+    monkeypatch.setattr(LuxonisFileSystem, "__init__", local_transport)
+    monkeypatch.setenv("LUXONISML_BUCKET", "test-bucket")
+    request.getfixturevalue("gcs_datasets")
+
+    if override == "bucket":
+        monkeypatch.setenv("LUXONISML_BUCKET", "other-bucket")
+    team_id = "ci/luxonis-ml/manual" if override == "team" else None
+    storage = BucketStorage.S3 if override == "storage" else BucketStorage.GCS
+    with pytest.raises(pytest.fail.Exception, match="must use"):
+        LuxonisDataset("unowned", bucket_storage=storage, team_id=team_id)
 
 
 @pytest.mark.parametrize(
