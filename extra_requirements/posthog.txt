@@ -2,7 +2,6 @@
 # Add or update dependencies in pyproject.toml, then run tools/export_requirements.sh.
 annotated-types==0.8.0
 attrs==26.1.0
-backoff==2.2.1
 certifi==2026.11.20
 charset-normalizer==3.5.3
 colorama==0.4.6 ; sys_platform == 'win32'
@@ -14,7 +13,7 @@ idna==3.20
 loguru==0.8.0
 markdown-it-py==4.3.0
 mdurl==0.1.2
-posthog==7.91.4
+posthog==8.10.1
 pydantic==2.14.4
 pydantic-core==2.50.5
 pydantic-extra-types==2.11.1
