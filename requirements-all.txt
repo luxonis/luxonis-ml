@@ -14,7 +14,6 @@ annotated-types==0.8.0
 anyio==4.16.0
 async-timeout==5.0.1 ; python_full_version < '3.11'
 attrs==26.1.0
-backoff==2.2.1
 beautifulsoup4==4.15.0
 bidict==0.23.1 ; python_full_version < '3.11'
 bidict==0.24.1 ; python_full_version >= '3.11'
@@ -114,7 +113,7 @@ pillow-avif-plugin==1.6.0
 pillow-heif==1.8.1
 polars==1.44.2
 polars-runtime-32==1.44.2
-posthog==7.91.4
+posthog==8.10.1
 prettytable==3.18.0 ; python_full_version < '3.11'
 prettytable==3.19.0 ; python_full_version >= '3.11'
 propcache==0.5.4
