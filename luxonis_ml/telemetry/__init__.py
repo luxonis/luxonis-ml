@@ -249,7 +249,12 @@ them first, then the values of `TelemetryDefaults`, then the base
     - ``LUXONIS_TELEMETRY_BACKEND``: the backend name, such as ``posthog``,
       ``stdout``, or a custom registered name.
     - ``LUXONIS_TELEMETRY_API_KEY``: the API key of the backend.
-    - ``LUXONIS_TELEMETRY_ENDPOINT``: the backend host URL.
+    - ``LUXONIS_TELEMETRY_ENDPOINT``: the backend host URL. With the
+      ``posthog`` backend and ``posthog`` 8 or newer, events go to
+      ``POST /i/v1/analytics/events`` with the project API key in an
+      ``Authorization: Bearer`` header. A proxy at a custom endpoint must
+      forward that route and header, as well as the ``/batch/`` route that
+      ``posthog`` 7 uses.
     - ``LUXONIS_TELEMETRY_DEBUG``: when truthy, the backend falls back to
       ``stdout`` instead of ``posthog``.
 
