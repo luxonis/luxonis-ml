@@ -1,4 +1,4 @@
-r"""Dataset handles, records, metadata, and storage abstractions for LDF.
+"""Dataset handles, records, metadata, and storage abstractions for LDF.
 
 This package owns the persistent Luxonis Data Format (LDF) dataset contract.
 The primary entry point is `LuxonisDataset`, which creates or opens a dataset
