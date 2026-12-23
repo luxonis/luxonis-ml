@@ -12,6 +12,7 @@ jobs:
   release:
     if: >-
       github.event.pull_request.merged &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
       startsWith(github.event.pull_request.head.ref, 'release/')
     uses: ./.github/workflows/reusable-release-tag.yaml
     with:
