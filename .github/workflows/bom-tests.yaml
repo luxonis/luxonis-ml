@@ -61,6 +61,7 @@ jobs:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.run_train) ||
       (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
        startsWith(github.head_ref, 'release/') &&
        github.event.pull_request.base.ref == 'main')
     # The called workflow authenticates to GCP with Workload Identity
@@ -84,6 +85,7 @@ jobs:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.run_modelconv) ||
       (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
        startsWith(github.head_ref, 'release/') &&
        github.event.pull_request.base.ref == 'main')
     # The called workflow authenticates to GCP with Workload Identity
@@ -108,6 +110,7 @@ jobs:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.run_tools) ||
       (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
        startsWith(github.head_ref, 'release/') &&
        github.event.pull_request.base.ref == 'main')
     uses: Luxonis/tools/.github/workflows/unittests.yaml@34f340a0c1025e9c793db17f6336fb9e97244b6f
@@ -120,6 +123,7 @@ jobs:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.run_datadreamer) ||
       (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
        startsWith(github.head_ref, 'release/') &&
        github.event.pull_request.base.ref == 'main')
     uses: Luxonis/datadreamer/.github/workflows/unit-tests.yaml@2156d0d899eda304c8746c5394a70a1af8584e0f

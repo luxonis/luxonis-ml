@@ -234,7 +234,9 @@ def warnings_log() -> Iterator[list[str]]:
 
 
 @pytest.fixture(scope="session")
-def storage_url() -> str:
+def storage_url(request: pytest.FixtureRequest) -> str:
+    if request.config.getoption("--only-local"):
+        pytest.skip("This test requires private GCS fixtures")
     return "gs://luxonis-test-bucket/luxonis-ml-test-data/"
 
 

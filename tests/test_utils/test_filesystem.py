@@ -55,6 +55,8 @@ def local_dir(protocol_tempdir: Path, randint: int) -> Path:
 
 @pytest.fixture(params=PROTOCOLS)
 def protocol(request: SubRequest) -> str:
+    if request.param != "file" and request.config.getoption("--only-local"):
+        pytest.skip("This test requires remote storage")
     return request.param
 
 

@@ -1,7 +1,5 @@
 name: Reusable Metadata
 
-# Shared by every Luxonis repository. Call it from a pull request workflow,
-# as the `metadata` job of `.github/workflows/ci.yaml` in this repository does.
 # The calling job must grant `pull-requests: write`.
 
 on:

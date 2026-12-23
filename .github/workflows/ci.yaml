@@ -12,12 +12,6 @@ permissions:
   contents: read
 
 jobs:
-  metadata:
-    permissions:
-      contents: read
-      pull-requests: write
-    uses: ./.github/workflows/reusable-metadata.yaml
-
   pre-commit:
     runs-on: ubuntu-latest
 
@@ -25,7 +19,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.head_ref }}
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
       - name: Install uv
@@ -52,7 +46,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.head_ref }}
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
       - name: Install uv
@@ -71,7 +65,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.head_ref }}
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
       - name: Install uv
@@ -93,13 +87,18 @@ jobs:
     uses: ./.github/workflows/reusable-semgrep.yaml
 
   tests:
-    strategy:
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.user.login != 'dependabot[bot]' &&
+       github.actor != 'dependabot[bot]')
+    strategy: &test-matrix
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
         group: [1, 2, 3, 4, 5, 6]
 
-    needs: [type-check, semgrep, docs]
+    needs: &test-needs [type-check, semgrep, docs]
     runs-on: ${{ matrix.os }}
 
     # `id-token: write` lets the GCP auth step get a GitHub OIDC token.
@@ -115,18 +114,12 @@ jobs:
       ULTRALYTICS_API_KEY: ${{ secrets.ULTRALYTICS_API_KEY }}
       LUXONISML_BUCKET: luxonis-test-bucket
       LUXONISML_TEST_RUN_ID: ci-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.os }}-${{ matrix.group }}
-      # GitHub issues an OIDC token to every run except pull requests from
-      # forks and from Dependabot, so those skip the GCP authentication.
-      GHC_ENABLED: >-
-        ${{ github.event_name != 'pull_request' ||
-        (github.event.pull_request.head.repo.full_name == github.repository &&
-        github.actor != 'dependabot[bot]') }}
 
-    steps:
+    steps: &test-steps
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.head_ref }}
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
       - name: Install uv
@@ -146,7 +139,7 @@ jobs:
         run: uv sync --locked
 
       - name: Authenticate to Google Cloud
-        if: ${{ env.GHC_ENABLED == 'true' }}
+        if: ${{ env.LOCAL_ONLY != 'true' }}
         id: google-auth
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093
         with:
@@ -177,6 +170,10 @@ jobs:
             -x
           )
 
+          if [[ "$LOCAL_ONLY" == true ]]; then
+            pytest_args+=(--only-local)
+          fi
+
           if [[ "$MATRIX_OS" == "ubuntu-latest" ]]; then
             coverage_xml="coverage-$MATRIX_OS-$MATRIX_GROUP.xml"
             uv run --no-sync pytest --cov --cov-report term-missing --cov-report "xml:$coverage_xml" "${pytest_args[@]}"
@@ -197,7 +194,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Upload test results to Codecov
-        if: ${{ always() && matrix.os == 'ubuntu-latest' }}
+        if: ${{ always() && env.LOCAL_ONLY != 'true' && matrix.os == 'ubuntu-latest' }}
         uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
@@ -218,6 +215,20 @@ jobs:
           if-no-files-found: ignore
           overwrite: true
 
+  local-tests:
+    name: tests
+    if: >-
+      github.event_name == 'pull_request' &&
+      (github.event.pull_request.head.repo.full_name != github.repository ||
+       github.event.pull_request.user.login == 'dependabot[bot]' ||
+       github.actor == 'dependabot[bot]')
+    needs: *test-needs
+    strategy: *test-matrix
+    runs-on: ${{ matrix.os }}
+    env:
+      LOCAL_ONLY: "true"
+    steps: *test-steps
+
   coverage:
     needs: tests
     runs-on: ubuntu-latest
@@ -232,7 +243,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.head_ref }}
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
       - name: Download coverage artifacts
@@ -275,7 +286,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.head_ref }}
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
       - name: Install uv
