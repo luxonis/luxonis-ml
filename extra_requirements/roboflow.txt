@@ -16,12 +16,12 @@ cyclopts==4.25.3
 docstring-parser==0.18.0
 filetype==1.2.0
 fonttools==4.65.0 ; python_full_version < '3.11'
-fonttools==4.68.0 ; python_full_version >= '3.11'
+fonttools==4.69.1 ; python_full_version >= '3.11'
 fsspec==2026.9.0
-idna==3.20
+idna==3.22
 kiwisolver==1.5.1
 loguru==0.8.0
-markdown-it-py==4.3.0
+markdown-it-py==4.4.0
 matplotlib==3.10.9 ; python_full_version < '3.11'
 matplotlib==3.11.2 ; python_full_version >= '3.11'
 mdurl==0.1.2
@@ -36,25 +36,26 @@ pydantic==2.14.4
 pydantic-core==2.50.5
 pydantic-extra-types==2.11.1
 pydantic-settings==2.15.0 ; python_full_version < '3.11'
-pydantic-settings==2.16.3 ; python_full_version >= '3.11'
-pygments==2.21.0
-pyparsing==3.3.3
+pydantic-settings==2.16.4 ; python_full_version >= '3.11'
+pygments==2.21.1
+pyparsing==3.3.4
 python-dateutil==2.9.0.post0
 python-dotenv==1.2.4
-pyyaml==6.0.4
+pyyaml==6.0.5
 requests==2.34.2
 requests-toolbelt==1.0.0
 rich==15.0.0
 rich-rst==2.2.0
-roboflow==1.7.3
-semver==3.1.2
+roboflow==1.7.5
+semver==3.2.1 ; python_full_version < '3.11'
+semver==3.2.2 ; python_full_version >= '3.11'
 shellingham==1.5.4
 six==1.17.0
 tomli==2.5.0 ; python_full_version < '3.11'
-tqdm==4.70.1
-typeguard==4.6.1
+tqdm==4.70.2
+typeguard==4.7.0
 typer==0.25.1
 typing-extensions==4.16.0
 typing-inspection==0.4.5
-urllib3==2.8.0
+urllib3==2.8.1
 win32-setctime==1.2.1 ; sys_platform == 'win32'

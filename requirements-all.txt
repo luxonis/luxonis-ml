@@ -19,7 +19,8 @@ bidict==0.23.1 ; python_full_version < '3.11'
 bidict==0.24.1 ; python_full_version >= '3.11'
 blinker==1.9.0
 botocore==1.43.117
-cachetools==7.3.3
+cachetools==7.3.6 ; python_full_version < '3.11'
+cachetools==8.0.5 ; python_full_version >= '3.11'
 certifi==2026.11.20
 cffi==2.1.1 ; platform_python_implementation != 'PyPy'
 charset-normalizer==3.5.3
@@ -29,10 +30,11 @@ colorama==0.4.6 ; sys_platform == 'win32'
 contourpy==1.3.2 ; python_full_version < '3.11'
 contourpy==1.3.3 ; python_full_version == '3.11.*'
 contourpy==1.4.0 ; python_full_version >= '3.12'
-cryptography==50.0.2
+cryptography==50.0.2 ; python_full_version < '3.11'
+cryptography==51.0.1 ; python_full_version >= '3.11'
 cycler==0.12.1
 cyclopts==4.25.3
-databricks-sdk==0.170.0
+databricks-sdk==0.180.0
 decorator==5.3.2
 defusedxml==0.7.1
 distro==1.9.0
@@ -40,85 +42,89 @@ docker==7.2.0
 docstring-parser==0.18.0
 exceptiongroup==1.3.2 ; python_full_version < '3.11'
 fastapi==0.162.5 ; python_full_version < '3.11'
-fastapi==0.165.0 ; python_full_version >= '3.11'
+fastapi==0.168.4 ; python_full_version >= '3.11'
 filelock==4.1.0 ; python_full_version < '3.11'
-filelock==4.3.1 ; python_full_version >= '3.11'
+filelock==4.7.0 ; python_full_version >= '3.11'
 filetype==1.2.0
 flask==3.1.3
 flask-cors==6.0.5
 fonttools==4.65.0 ; python_full_version < '3.11'
-fonttools==4.68.0 ; python_full_version >= '3.11'
+fonttools==4.69.1 ; python_full_version >= '3.11'
 frozenlist==1.8.0
 fsspec==2026.9.0
-gcsfs==2026.10.1
+gcsfs==2026.10.2 ; python_full_version < '3.11'
+gcsfs==2026.12.0 ; python_full_version >= '3.11'
 gdown==6.5.2
 gitdb==4.0.12
 gitpython==3.2.1
-google-api-core==2.44.0
-google-auth==2.63.1
-google-auth-oauthlib==1.5.0
-google-cloud-core==2.8.0
-google-cloud-storage==3.17.2
+google-api-core==2.46.2
+google-auth==2.63.7
+google-auth-oauthlib==1.6.0
+google-cloud-core==2.9.2
+google-cloud-storage==3.18.2
 google-cloud-storage-control==1.17.0
-google-crc32c==1.9.0
-google-resumable-media==2.11.0
+google-crc32c==1.9.1
+google-resumable-media==2.11.1
 googleapis-common-protos==1.76.0
 graphene==3.4.3
 graphql-core==3.2.14
 graphql-relay==3.2.0
 greenlet==3.5.6 ; python_full_version < '3.11' and (platform_machine == 'AMD64' or platform_machine == 'WIN32' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'ppc64le' or platform_machine == 'win32' or platform_machine == 'x86_64')
 grpc-google-iam-v1==0.14.6
-grpcio==1.85.3
-grpcio-status==1.85.3
-gunicorn==26.2.0 ; sys_platform != 'win32'
+grpcio==1.86.1
+grpcio-status==1.86.1
+gunicorn==26.2.0 ; python_full_version < '3.11' and sys_platform != 'win32'
+gunicorn==27.0.1 ; python_full_version >= '3.11' and sys_platform != 'win32'
 h11==0.16.0
-huey==3.5.4
-idna==3.20
+huey==3.5.5
+idna==3.22
 importlib-metadata==9.0.1 ; python_full_version < '3.11'
-importlib-metadata==10.2.0 ; python_full_version >= '3.11'
 itsdangerous==2.2.0
 jinja2==3.1.6
 jmespath==1.1.0
 joblib==1.6.0
 kiwisolver==1.5.1
-lazy-importer==0.1.0 ; python_full_version >= '3.11' and python_full_version < '3.15'
 loguru==0.8.0
 mako==1.4.3
-markdown-it-py==4.3.0
+markdown-it-py==4.4.0
 markupsafe==3.0.4
 matplotlib==3.10.9 ; python_full_version < '3.11'
 matplotlib==3.11.2 ; python_full_version >= '3.11'
 mdurl==0.1.2
-mlflow==3.18.0
-mlflow-skinny==3.18.0
-mlflow-tracing==3.18.0
+mlflow==3.18.2 ; python_full_version < '3.11'
+mlflow==3.19.0 ; python_full_version >= '3.11'
+mlflow-skinny==3.18.2 ; python_full_version < '3.11'
+mlflow-skinny==3.19.0 ; python_full_version >= '3.11'
+mlflow-tracing==3.18.2 ; python_full_version < '3.11'
+mlflow-tracing==3.19.0 ; python_full_version >= '3.11'
 multidict==7.1.0 ; python_full_version < '3.11'
-multidict==7.2.1 ; python_full_version >= '3.11'
-narwhals==2.29.0 ; python_full_version >= '3.11'
+multidict==7.3.0 ; python_full_version >= '3.11'
+narwhals==2.31.0 ; python_full_version >= '3.11'
 numpy==2.2.6 ; python_full_version < '3.11'
 numpy==2.4.6 ; python_full_version == '3.11.*'
 numpy==2.5.5 ; python_full_version >= '3.12'
 oauthlib==4.0.1
 opencv-python==4.14.0.94
-opentelemetry-api==1.45.2
-opentelemetry-proto==1.45.2
-opentelemetry-sdk==1.45.2
-opentelemetry-semantic-conventions==0.66b2
+opentelemetry-api==1.46.2
+opentelemetry-proto==1.46.2
+opentelemetry-sdk==1.46.2
+opentelemetry-semantic-conventions==0.67b2
 packaging==26.4
 pandas==2.3.3 ; python_full_version < '3.11'
-pandas==3.1.1 ; python_full_version >= '3.11'
+pandas==3.1.2 ; python_full_version >= '3.11'
 pillow==12.3.0 ; python_full_version < '3.11'
 pillow==13.0.0 ; python_full_version >= '3.11'
 pillow-avif-plugin==1.6.0
-pillow-heif==1.8.1
+pillow-heif==1.8.1 ; python_full_version < '3.11'
+pillow-heif==1.9.0 ; python_full_version >= '3.11'
 polars==1.44.2
 polars-runtime-32==1.44.2
-posthog==8.10.1
+posthog==8.20.1
 prettytable==3.18.0 ; python_full_version < '3.11'
 prettytable==3.19.0 ; python_full_version >= '3.11'
 propcache==0.5.4
 proto-plus==1.29.0
-protobuf==7.36.2
+protobuf==7.37.1
 pyarrow==25.0.1 ; python_full_version < '3.11'
 pyarrow==26.0.1 ; python_full_version >= '3.11'
 pyasn1==0.6.5
@@ -130,58 +136,61 @@ pydantic==2.14.4
 pydantic-core==2.50.5
 pydantic-extra-types==2.11.1
 pydantic-settings==2.15.0 ; python_full_version < '3.11'
-pydantic-settings==2.16.3 ; python_full_version >= '3.11'
-pygments==2.21.0
-pyparsing==3.3.3
+pydantic-settings==2.16.4 ; python_full_version >= '3.11'
+pygments==2.21.1
+pyparsing==3.3.4
 pysocks==1.7.1
 python-dateutil==2.9.0.post0
 python-dotenv==1.2.4
 python-multipart==0.0.32 ; python_full_version < '3.11'
-python-multipart==0.0.34 ; python_full_version >= '3.11'
+python-multipart==0.0.37 ; python_full_version >= '3.11'
 pytz==2026.6 ; python_full_version < '3.11'
 pywin32==312 ; sys_platform == 'win32'
-pyyaml==6.0.4
+pyyaml==6.0.5
 requests==2.34.2
 requests-oauthlib==2.0.0
 requests-toolbelt==1.0.0
 rich==15.0.0
 rich-rst==2.2.0
-roboflow==1.7.3
+roboflow==1.7.5
 s3fs==2026.9.0
 scikit-learn==1.7.2 ; python_full_version < '3.11'
-scikit-learn==1.9.1 ; python_full_version >= '3.11'
+scikit-learn==1.9.1 ; python_full_version == '3.11.*'
+scikit-learn==1.10.0 ; python_full_version >= '3.12'
 scipy==1.15.3 ; python_full_version < '3.11'
 scipy==1.17.1 ; python_full_version == '3.11.*'
 scipy==1.18.1 ; python_full_version >= '3.12'
-semver==3.1.2
+semver==3.2.1 ; python_full_version < '3.11'
+semver==3.2.2 ; python_full_version >= '3.11'
 shellingham==1.5.4
 simsimd==6.5.16
 six==1.17.0
 skops==0.16.0
 smmap==5.0.3
 soupsieve==2.10 ; python_full_version < '3.11.5'
-soupsieve==4.1.3 ; python_full_version >= '3.11.5'
-sqlalchemy==2.0.58 ; python_full_version < '3.11'
-sqlalchemy==2.1.9 ; python_full_version >= '3.11'
+soupsieve==4.1.6 ; python_full_version >= '3.11.5'
+sqlalchemy==2.0.59 ; python_full_version < '3.11'
+sqlalchemy==2.1.10 ; python_full_version >= '3.11'
 sqlparse==0.6.1
 starlette==1.7.0 ; python_full_version < '3.11'
-starlette==1.10.0 ; python_full_version >= '3.11'
+starlette==1.11.2 ; python_full_version >= '3.11'
 stringzilla==5.3.2
 threadpoolctl==3.8.0
 tomli==2.5.0 ; python_full_version < '3.11'
-tqdm==4.70.1
-typeguard==4.6.1
+tqdm==4.70.2
+typeguard==4.7.0
 typer==0.25.1
 typing-extensions==4.16.0
 typing-inspection==0.4.5
 tzdata==2026.6 ; python_full_version < '3.11' or sys_platform == 'emscripten' or sys_platform == 'win32'
 unique-names-generator==1.0.2
-urllib3==2.8.0
-uvicorn==0.54.0
+urllib3==2.8.1
+uvicorn==0.54.0 ; python_full_version < '3.11'
+uvicorn==0.58.0 ; python_full_version >= '3.11'
 waitress==3.0.2 ; sys_platform == 'win32'
-wcwidth==0.9.5
+wcwidth==0.9.6
 werkzeug==3.1.9
 win32-setctime==1.2.1 ; sys_platform == 'win32'
 wrapt==2.5.2
 yarl==1.25.1
-zipp==4.1.2
+zipp==4.1.2 ; python_full_version < '3.11'
