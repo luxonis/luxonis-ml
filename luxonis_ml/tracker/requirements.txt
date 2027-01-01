@@ -7,7 +7,7 @@ cyclopts==4.25.3
 docstring-parser==0.18.0
 fsspec==2026.9.0
 loguru==0.8.0
-markdown-it-py==4.3.0
+markdown-it-py==4.4.0
 mdurl==0.1.2
 numpy==2.2.6 ; python_full_version < '3.11'
 numpy==2.4.6 ; python_full_version == '3.11.*'
@@ -16,15 +16,16 @@ pydantic==2.14.4
 pydantic-core==2.50.5
 pydantic-extra-types==2.11.1
 pydantic-settings==2.15.0 ; python_full_version < '3.11'
-pydantic-settings==2.16.3 ; python_full_version >= '3.11'
-pygments==2.21.0
+pydantic-settings==2.16.4 ; python_full_version >= '3.11'
+pygments==2.21.1
 python-dotenv==1.2.4
-pyyaml==6.0.4
+pyyaml==6.0.5
 rich==15.0.0
 rich-rst==2.2.0
-semver==3.1.2
+semver==3.2.1 ; python_full_version < '3.11'
+semver==3.2.2 ; python_full_version >= '3.11'
 tomli==2.5.0 ; python_full_version < '3.11'
-typeguard==4.6.1
+typeguard==4.7.0
 typing-extensions==4.16.0
 typing-inspection==0.4.5
 unique-names-generator==1.0.2
